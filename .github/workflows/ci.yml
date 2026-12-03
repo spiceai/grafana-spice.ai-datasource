@@ -45,6 +45,16 @@ jobs:
         with:
           go-version: '1.21'
 
+      # Fail if go.mod or go.sum is stale (`go mod tidy` changes them), or if a
+      # downloaded module does not match its go.sum hash (`go mod verify`).
+      # `go mod tidy -diff` needs Go 1.23, and go.mod selects Go 1.22.
+      - name: Verify go.mod and go.sum
+        if: steps.check-for-backend.outputs.has-backend == 'true'
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+          go mod verify
+
       - name: Test backend
         if: steps.check-for-backend.outputs.has-backend == 'true'
         uses: magefile/mage-action@v2
